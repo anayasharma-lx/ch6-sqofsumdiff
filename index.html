@@ -3,391 +3,505 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Square of a Sum & Difference</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Square of Sum & Difference</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#f5f4f0; --surface:#fff; --surface2:#f0ede8; --border:#d8d4cc;
-  --text:#1a1814; --text2:#5a5650; --text3:#9a958e;
-  --blue:#2c5f9e; --red:#c0392b; --green:#1a7a4a; --orange:#e08020;
-  --purple:#7a5cb0;
-  --font:'DM Sans',-apple-system,BlinkMacSystemFont,sans-serif;
-  --mono:'DM Mono',ui-monospace,monospace;
+  --paper:#f4f1eb;--paper2:#ede9e0;--paper3:#e5e0d4;
+  --grid-line:rgba(0,80,160,.07);--grid-major:rgba(0,80,160,.14);
+  --ink:#1c1a15;--ink2:#3a3628;--ink3:#6b6450;
+  --rule:#b8b0a0;--rule2:#d4ccbc;
+  --blue:#1a52a0;--blue-dim:rgba(26,82,160,.12);
+  --green:#1a6e3c;--green-dim:rgba(26,110,60,.12);
+  --orange:#c47020;--orange-dim:rgba(196,112,32,.12);
+  --red:#b83028;--red-dim:rgba(184,48,40,.12);
+  --violet:#6040a0;--violet-dim:rgba(96,64,160,.12);
+  --text:#1c1a15;--text2:#5a5248;--text3:#9a9080;
+  --serif:'Instrument Serif',Georgia,serif;--mono:'Space Mono',monospace;
 }
-body{font-family:var(--font);background:var(--bg);color:var(--text);
-  min-height:100vh;-webkit-font-smoothing:antialiased;line-height:1.5;padding:24px 16px}
-.app{max-width:920px;margin:0 auto}
+html,body{width:100%;min-height:100%;background:var(--paper);color:var(--text);font-family:var(--serif);-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column}
 
-.head{display:flex;align-items:center;gap:14px;margin-bottom:24px}
-.head-ic{width:42px;height:42px;border-radius:10px;background:var(--surface2);
-  border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;
-  font-family:var(--mono);font-weight:600;color:var(--text2);font-size:16px;flex-shrink:0}
-.lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-bottom:3px}
-.title{font-size:22px;font-weight:700;color:var(--text);line-height:1.2}
+/* Blueprint grid background */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(var(--grid-line) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-line) 1px,transparent 1px),
+    linear-gradient(var(--grid-major) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-major) 1px,transparent 1px);
+  background-size:10px 10px,10px 10px,100px 100px,100px 100px}
 
-.card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:22px;margin-bottom:16px}
-.card-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-bottom:14px}
+/* HEADER */
+.top{position:relative;z-index:10;background:var(--blue);color:#fff;
+  padding:14px 24px;display:flex;align-items:center;gap:16px;flex-shrink:0}
+.top-badge{font-family:var(--mono);font-size:10px;font-weight:700;
+  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+  border-radius:3px;padding:3px 8px;letter-spacing:.1em;flex-shrink:0}
+.top-title{font-size:20px;font-weight:400;flex:1;letter-spacing:-.01em}
+.top-title em{font-style:italic}
+.top-mode{display:flex;gap:0;background:rgba(0,0,0,.2);border-radius:5px;overflow:hidden}
+.mode-btn{padding:7px 16px;border:none;background:transparent;color:rgba(255,255,255,.6);
+  cursor:pointer;font-family:var(--serif);font-size:14px;transition:all .15s}
+.mode-btn.active{background:rgba(255,255,255,.2);color:#fff}
 
-.intro{font-size:14px;color:var(--text2);line-height:1.65;margin-bottom:18px}
-.intro strong{color:var(--text)}
+/* MAIN */
+.main{position:relative;z-index:5;display:grid;grid-template-columns:260px 1fr;flex:1;min-height:calc(100vh - 55px)}
 
-/* Mode picker */
-.mode-toggle{display:flex;gap:0;background:var(--surface2);border:1.5px solid var(--border);
-  border-radius:8px;padding:3px;width:fit-content;margin:0 auto 16px}
-.mode-toggle button{padding:8px 18px;border:none;background:transparent;border-radius:6px;
-  font-family:var(--font);font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;transition:all .15s}
-.mode-toggle button.active{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+/* LEFT */
+.left{background:var(--paper2);border-right:2px solid var(--blue);padding:22px 16px;
+  display:flex;flex-direction:column;gap:18px;overflow-y:auto}
 
-/* Sliders */
-.sliders{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
-@media (max-width:600px){.sliders{grid-template-columns:1fr}}
-.slider-block{padding:12px 14px;background:var(--surface2);border:1.5px solid var(--border);border-radius:8px}
-.slider-block .sb-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.slider-block label{font-family:var(--mono);font-size:14px;font-weight:700;color:var(--text);min-width:24px}
-.slider-block .val{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--blue);margin-left:auto}
-.slider-block input[type=range]{width:100%;accent-color:var(--blue);height:5px}
+.panel-lbl{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--text3);margin-bottom:8px;
+  padding-bottom:6px;border-bottom:1px solid var(--rule2)}
 
-/* Stage */
-.stage{background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;
-  padding:24px 20px;overflow-x:auto;display:flex;justify-content:center;min-height:280px}
-.stage svg{display:block;max-width:100%;height:auto}
+/* Slider */
+.sl-wrap{display:flex;flex-direction:column;gap:5px}
+.sl-header{display:flex;align-items:baseline;gap:8px}
+.sl-label{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--ink)}
+.sl-val{font-family:var(--mono);font-size:28px;font-weight:700;color:var(--blue);
+  min-width:32px;transition:color .2s}
+.sl-desc{font-size:12px;color:var(--text3);font-style:italic}
+input[type=range]{width:100%;accent-color:var(--blue);height:4px;cursor:pointer;margin-top:4px}
 
-/* Region styles */
-.region-a2{fill:#2c5f9e22;stroke:#2c5f9e;stroke-width:1.5}
-.region-b2{fill:#e0802022;stroke:#e08020;stroke-width:1.5}
-.region-ab1{fill:#1a7a4a22;stroke:#1a7a4a;stroke-width:1.5}
-.region-ab2{fill:#7a5cb022;stroke:#7a5cb0;stroke-width:1.5}
-.region-neg{fill:#c0392b15;stroke:#c0392b;stroke-width:1.5;stroke-dasharray:6 3}
-.region-cut{fill:#fff;stroke:#c0392b;stroke-width:1.5;stroke-dasharray:6 3}
+/* Piece legend */
+.legend{display:flex;flex-direction:column;gap:6px}
+.leg-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;
+  border:1.5px solid;cursor:pointer;transition:all .15s;font-size:13px}
+.leg-item:hover{transform:translateX(2px)}
+.leg-swatch{width:20px;height:20px;border-radius:3px;flex-shrink:0}
+.leg-name{font-family:var(--mono);font-weight:700;font-size:14px}
+.leg-size{color:var(--text3);font-size:12px}
+.leg-value{font-family:var(--mono);font-weight:700;font-size:14px;margin-left:auto}
 
-/* Expansion display */
-.expansion{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;
-  padding:14px 16px;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;
-  margin-top:14px;font-family:var(--mono);font-size:18px;font-weight:600;color:var(--text)}
-.expansion .eq, .expansion .op{color:var(--text3)}
-.term-chip{padding:6px 10px;border-radius:7px;border:1.5px solid;font-weight:700}
-.term-a2{background:#2c5f9e18;border-color:#2c5f9e;color:#2c5f9e}
-.term-b2{background:#e0802018;border-color:#e08020;color:#e08020}
-.term-ab{background:#1a7a4a18;border-color:#1a7a4a;color:#1a7a4a}
-.term-neg{background:#c0392b10;border-color:#c0392b;color:#c0392b}
+/* Identity cards */
+.identity{padding:14px;border-radius:8px;border:2px solid;font-family:var(--mono);
+  font-size:14px;font-weight:700;text-align:center;line-height:2;letter-spacing:.02em}
+.id-sub{font-size:11px;font-weight:400;color:var(--text3);font-family:var(--serif);
+  font-style:italic;margin-top:4px}
 
-.totals-row{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-top:14px;
-  padding:14px 18px;background:var(--surface);border:1.5px solid var(--border);border-radius:10px}
-.total-stat{text-align:center}
-.total-stat .ts-lbl{font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
-.total-stat .ts-val{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--text);line-height:1}
-.total-stat .ts-sub{font-family:var(--mono);font-size:11px;color:var(--text3);margin-top:3px}
+/* Insight box */
+.insight{padding:12px 14px;background:var(--orange-dim);border:1.5px solid var(--orange);
+  border-radius:0 6px 6px 0;border-left:3px solid var(--orange);
+  font-size:12px;color:var(--ink3);line-height:1.7}
+.insight strong{color:var(--orange)}
 
-.insight{background:#fff8f0;border:1px solid #f0d8c0;border-left:3px solid var(--orange);
-  border-radius:0 8px 8px 0;padding:12px 15px;font-size:13px;color:#6b4400;
-  line-height:1.65;margin-top:14px}
-.insight strong{color:#4a2e00;font-weight:700}
+/* RIGHT: canvas area */
+.right{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;gap:20px;overflow:hidden}
 
-/* Sridharacharya trick card */
-.trick-card{padding:16px 18px;background:#fff;border:1.5px solid var(--border);border-radius:10px;margin-bottom:14px}
-.trick-title{font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
-.trick-formula{font-family:var(--mono);font-size:15px;color:var(--text);font-weight:600;line-height:1.8}
-.trick-formula .hl{background:#2c5f9e15;color:#2c5f9e;padding:1px 6px;border-radius:4px;font-weight:700}
+.canvas-wrap{background:var(--paper);border:2px solid var(--blue);border-radius:4px;
+  overflow:hidden;position:relative;flex-shrink:0}
+canvas{display:block}
 
+/* Expansion below canvas */
+.expansion{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+  gap:8px;padding:16px 20px;background:var(--paper2);border:1.5px solid var(--rule);
+  border-radius:8px;font-family:var(--mono);font-size:17px;font-weight:700;
+  width:100%;max-width:640px}
+.term-chip{padding:6px 12px;border-radius:5px;border:2px solid;font-weight:700;transition:all .2s}
+.tc-blue{background:var(--blue-dim);border-color:var(--blue);color:var(--blue)}
+.tc-green{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+.tc-orange{background:var(--orange-dim);border-color:var(--orange);color:var(--orange)}
+.tc-red{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+.tc-violet{background:var(--violet-dim);border-color:var(--violet);color:var(--violet)}
+.exp-op{color:var(--text3);font-size:20px;padding:0 3px}
+.exp-eq{color:var(--text2);font-size:16px;padding:0 8px}
+.exp-total{font-size:22px;font-weight:700;color:var(--blue);padding:6px 16px;
+  background:var(--blue-dim);border:2px solid var(--blue);border-radius:5px}
+
+/* Sridharacharya */
+.trick-box{width:100%;max-width:640px;padding:16px 20px;background:var(--paper2);
+  border:1.5px solid var(--rule);border-radius:8px}
+.trick-title{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+.trick-examples{display:flex;flex-direction:column;gap:6px}
+.trick-ex{display:flex;align-items:baseline;gap:8px;font-family:var(--mono);font-size:13px;padding:6px 8px;background:var(--paper3);border-radius:4px}
+.te-target{font-weight:700;color:var(--blue);min-width:45px}
+.te-steps{color:var(--text2);flex:1;line-height:1.5}
+.te-ans{font-weight:700;color:var(--ink)}
+
+/* Mobile */
+@media(max-width:900px){
+  .main{grid-template-columns:1fr;overflow:visible}
+  .left{border-right:none;border-bottom:2px solid var(--blue)}
+  .right{padding:16px}
+}
 </style>
 </head>
 <body>
-<div class="app">
-  <div class="head">
-    <div class="head-ic">6.2</div>
-    <div>
-      <div class="lbl">Chapter 6 · Section 6.2</div>
-      <div class="title">Square of a Sum & Difference</div>
-    </div>
+
+<div class="top">
+  <div class="top-badge">CH 6.3</div>
+  <div class="top-title">Square of a <em>Sum</em> &amp; <em>Difference</em></div>
+  <div class="top-mode">
+    <button class="mode-btn active" data-mode="sum">(a + b)²</button>
+    <button class="mode-btn" data-mode="diff">(a − b)²</button>
   </div>
+</div>
 
-  <div class="card">
-    <p class="intro">
-      Squaring (a + b) means finding the area of a square of side (a + b). That square breaks into <strong>four pieces</strong>: an a-square, a b-square, and two identical a×b rectangles. Squaring (a − b) is the same idea, but you start from an a-square and <em>carve out</em> two strips — which double-counts the corner, so you add it back. Drag b to watch the pieces resize.
-    </p>
-
-    <div class="mode-toggle">
-      <button class="active" data-mode="sum">(a + b)²</button>
-      <button data-mode="diff">(a − b)²</button>
-    </div>
-
-    <div class="sliders">
-      <div class="slider-block">
-        <div class="sb-row"><label>a</label><span class="val" id="a-val">6</span></div>
-        <input type="range" id="a" min="3" max="10" value="6">
+<div class="main">
+  <div class="left">
+    <div>
+      <div class="panel-lbl">Adjust values</div>
+      <div class="sl-wrap">
+        <div class="sl-header"><span class="sl-label">a</span><span class="sl-val" id="av">6</span></div>
+        <div class="sl-desc">The bigger piece</div>
+        <input type="range" id="a" min="2" max="10" value="6">
       </div>
-      <div class="slider-block">
-        <div class="sb-row"><label>b</label><span class="val" id="b-val">2</span></div>
-        <input type="range" id="b" min="1" max="5" value="2">
+      <div class="sl-wrap" style="margin-top:14px">
+        <div class="sl-header"><span class="sl-label">b</span><span class="sl-val" id="bv">3</span></div>
+        <div class="sl-desc">The smaller piece</div>
+        <input type="range" id="b" min="1" max="6" value="3">
       </div>
     </div>
 
-    <div class="stage" id="stage"></div>
+    <div>
+      <div class="panel-lbl">The four pieces</div>
+      <div class="legend" id="legend"></div>
+    </div>
 
-    <div class="expansion" id="expansion"></div>
-
-    <div class="totals-row" id="totals"></div>
+    <div class="identity" id="identity" style="border-color:var(--blue);color:var(--blue)">
+      (a+b)² = a² + 2ab + b²
+    </div>
 
     <div class="insight" id="insight"></div>
   </div>
 
-  <div class="card">
-    <div class="card-lbl">Sridharacharya's squaring trick (≈ 750 CE)</div>
-    <p class="intro" style="margin-bottom:12px">
-      Want to square a number quickly? Pick a nearby round number, then use the identity <strong>a² = (a + b)(a − b) + b²</strong>. The two new factors are easy to multiply (one is rounder), and you add back the small b² correction.
-    </p>
-    <div class="trick-card">
-      <div class="trick-title">Examples</div>
-      <div class="trick-formula">
-        <span class="hl">31²</span> = (31 + 1)(31 − 1) + 1² = 32 × 30 + 1 = 960 + 1 = <strong>961</strong><br>
-        <span class="hl">197²</span> = (197 + 3)(197 − 3) + 3² = 200 × 194 + 9 = 38800 + 9 = <strong>38809</strong><br>
-        <span class="hl">48²</span> = (48 + 2)(48 − 2) + 2² = 50 × 46 + 4 = 2300 + 4 = <strong>2304</strong>
-      </div>
+  <div class="right">
+    <div class="canvas-wrap" id="canvas-wrap">
+      <canvas id="cvs"></canvas>
     </div>
-    <p class="intro" style="margin-bottom:0">
-      <strong>Why it works:</strong> from the identity (a+b)(a−b) = a² − b², just rearrange to get a² = (a+b)(a−b) + b². Pick b so that a±b is a round number.
-    </p>
+    <div class="expansion" id="expansion"></div>
+    <div class="trick-box" id="trick-box" style="display:none">
+      <div class="trick-title">Sridharacharya squaring trick (≈ 750 CE)</div>
+      <div class="trick-examples" id="trick-examples"></div>
+    </div>
   </div>
 </div>
 
 <script>
-const state = { a: 6, b: 2, mode: 'sum' };
+const state = { a:6, b:3, mode:'sum', hoveredPiece:null };
+const PR = Math.min(window.devicePixelRatio||1, 2);
+const cvs = document.getElementById('cvs');
+const ctx = cvs.getContext('2d');
 
-['a','b'].forEach(k => {
-  document.getElementById(k).addEventListener('input', e => {
-    state[k] = +e.target.value;
-    // Ensure b < a in diff mode
-    if(state.mode === 'diff' && state.b >= state.a){
-      state.b = state.a - 1;
-      document.getElementById('b').value = state.b;
+const PIECES_SUM = [
+  { key:'a2',   color:'#1a52a0', light:'rgba(26,82,160,.18)',   label:'a²',   desc:'a × a square' },
+  { key:'ab1',  color:'#1a6e3c', light:'rgba(26,110,60,.18)',  label:'ab',   desc:'a × b rectangle' },
+  { key:'ab2',  color:'#6040a0', light:'rgba(96,64,160,.18)',  label:'ab',   desc:'b × a rectangle' },
+  { key:'b2',   color:'#c47020', light:'rgba(196,112,32,.18)', label:'b²',   desc:'b × b square' },
+];
+const PIECES_DIFF = [
+  { key:'result',color:'#1a52a0', light:'rgba(26,82,160,.18)', label:'(a−b)²', desc:'the result square' },
+  { key:'cut1',  color:'#b83028', light:'rgba(184,48,40,.15)', label:'−ab',    desc:'strip removed' },
+  { key:'cut2',  color:'#b83028', light:'rgba(184,48,40,.15)', label:'−ab',    desc:'strip removed' },
+  { key:'back',  color:'#c47020', light:'rgba(196,112,32,.18)', label:'+b²',   desc:'corner added back' },
+];
+
+// ── RESIZE ────────────────────────────────────────────────────────────
+function resize(){
+  const wrap=document.getElementById('canvas-wrap');
+  const W=Math.min(wrap.parentElement.clientWidth-48, 560);
+  const H=W; // square canvas
+  cvs.width=W*PR; cvs.height=H*PR;
+  cvs.style.width=W+'px'; cvs.style.height=H+'px';
+  wrap.style.width=W+'px'; wrap.style.height=H+'px';
+  ctx.resetTransform(); ctx.scale(PR,PR);
+  draw();
+}
+new ResizeObserver(resize).observe(document.getElementById('canvas-wrap').parentElement);
+
+// ── DRAW ─────────────────────────────────────────────────────────────
+function draw(){
+  const W=cvs.clientWidth, H=cvs.clientHeight;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#f4f1eb'; ctx.fillRect(0,0,W,H);
+
+  // Blueprint grid
+  ctx.strokeStyle='rgba(0,80,160,.06)'; ctx.lineWidth=.5;
+  for(let x=0;x<W;x+=10){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=10){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.strokeStyle='rgba(0,80,160,.12)'; ctx.lineWidth=.5;
+  for(let x=0;x<W;x+=100){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=100){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  if(state.mode==='sum') drawSum(W,H);
+  else drawDiff(W,H);
+}
+
+function drawSum(W,H){
+  const {a,b}=state;
+  const total=a+b;
+  const unit=Math.min(Math.floor((W-100)/total), Math.floor((H-100)/total), 48);
+  const cx=W/2, cy=H/2;
+  const ox=cx-(total*unit)/2, oy=cy-(total*unit)/2;
+  const ab_u=a*unit, bb_u=b*unit;
+
+  function piece(x,y,w,h,p,label,sub){
+    const isHov=state.hoveredPiece===p.key;
+    ctx.fillStyle=isHov?p.color+'44':p.light;
+    ctx.fillRect(x,y,w,h);
+    ctx.strokeStyle=p.color;
+    ctx.lineWidth=isHov?2.5:1.5;
+    ctx.strokeRect(x,y,w,h);
+    if(w>35&&h>30){
+      ctx.font=`bold ${Math.min(18,w/3)}px Space Mono,monospace`;
+      ctx.fillStyle=p.color;ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(label,x+w/2,y+h/2-(h>50?9:0));
+      if(h>50){
+        ctx.font=`11px Space Mono,monospace`;ctx.fillStyle=p.color+'aa';
+        ctx.fillText(sub,x+w/2,y+h/2+11);
+      }
     }
-    render();
+  }
+
+  // Draw pieces (back to front)
+  piece(ox,      oy,      ab_u, ab_u, PIECES_SUM[0], 'a²',  `${a*a}`);
+  piece(ox+ab_u, oy,      bb_u, ab_u, PIECES_SUM[1], 'ab',  `${a*b}`);
+  piece(ox,      oy+ab_u, ab_u, bb_u, PIECES_SUM[2], 'ab',  `${a*b}`);
+  piece(ox+ab_u, oy+ab_u, bb_u, bb_u, PIECES_SUM[3], 'b²',  `${b*b}`);
+
+  // Outer dimension labels
+  function dimLabel(x1,y1,x2,y2,text,color,offset=16){
+    ctx.save();ctx.strokeStyle=color+'77';ctx.lineWidth=1;
+    const horiz=Math.abs(y2-y1)<2;
+    if(horiz){
+      const my=y1-offset;
+      ctx.beginPath();ctx.moveTo(x1,my);ctx.lineTo(x2,my);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x1,my-3);ctx.lineTo(x1,my+3);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x2,my-3);ctx.lineTo(x2,my+3);ctx.stroke();
+      ctx.font=`bold 12px Space Mono,monospace`;ctx.fillStyle=color;
+      ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(text,(x1+x2)/2,my-2);
+    } else {
+      const mx=x1-offset;
+      ctx.beginPath();ctx.moveTo(mx,y1);ctx.lineTo(mx,y2);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(mx-3,y1);ctx.lineTo(mx+3,y1);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(mx-3,y2);ctx.lineTo(mx+3,y2);ctx.stroke();
+      ctx.save();ctx.translate(mx-13,(y1+y2)/2);ctx.rotate(-Math.PI/2);
+      ctx.font=`bold 12px Space Mono,monospace`;ctx.fillStyle=color;
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,0,0);ctx.restore();
+    }
+    ctx.restore();
+  }
+  // Sub-labels on top edge
+  ctx.font='bold 11px Space Mono,monospace';
+  ctx.fillStyle='#1a52a0';ctx.textAlign='center';ctx.textBaseline='bottom';
+  ctx.fillText(`a=${a}`,ox+ab_u/2,oy-2);
+  ctx.fillStyle='#c47020';
+  ctx.fillText(`b=${b}`,ox+ab_u+bb_u/2,oy-2);
+  dimLabel(ox,oy+total*unit,ox+total*unit,oy+total*unit,`a+b=${total}${'#1a52a0'}`,18);
+
+  // Outer bounding box
+  ctx.strokeStyle='#1a52a0';ctx.lineWidth=2;ctx.setLineDash([6,4]);
+  ctx.strokeRect(ox-1,oy-1,total*unit+2,total*unit+2);
+  ctx.setLineDash([]);
+
+  // "Two identical ab rectangles!" annotation
+  if(state.hoveredPiece==='ab1'||state.hoveredPiece==='ab2'||!state.hoveredPiece){
+    const mx1=ox+ab_u+bb_u/2, my1=oy+ab_u/2;
+    const mx2=ox+ab_u/2, my2=oy+ab_u+bb_u/2;
+    ctx.save();ctx.setLineDash([3,3]);ctx.strokeStyle='#6040a0';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(mx1,my1);ctx.lineTo(mx2,my2);ctx.stroke();
+    ctx.setLineDash([]);ctx.restore();
+  }
+}
+
+function drawDiff(W,H){
+  const {a,b}=state;
+  const small=a-b;
+  if(small<=0){ ctx.font='14px Space Mono';ctx.fillStyle='#b83028';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('b must be less than a',W/2,H/2);return; }
+  const unit=Math.min(Math.floor((W-100)/a), Math.floor((H-100)/a), 48);
+  const cx=W/2, cy=H/2;
+  const ox=cx-(a*unit)/2, oy=cy-(a*unit)/2;
+  const sm_u=small*unit, b_u=b*unit, a_u=a*unit;
+
+  function rect(x,y,w,h,fill,stroke,dash=false,lw=1.5){
+    ctx.save();
+    if(dash) ctx.setLineDash([6,4]);
+    ctx.fillStyle=fill;ctx.fillRect(x,y,w,h);
+    ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.strokeRect(x,y,w,h);
+    ctx.restore();
+  }
+  function label(text,x,y,size,color){
+    ctx.font=`bold ${size}px Space Mono,monospace`;
+    ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(text,x,y);
+  }
+
+  // (a-b)² result — top left
+  rect(ox,oy,sm_u,sm_u,'rgba(26,82,160,.18)','#1a52a0',false,2.5);
+  label('(a−b)²',ox+sm_u/2,oy+sm_u/2-10,Math.min(16,sm_u/5),'#1a52a0');
+  label(`${small*small}`,ox+sm_u/2,oy+sm_u/2+12,12,'#1a52a0aa');
+
+  // First cut strip: right edge, height a-b, width b
+  rect(ox+sm_u,oy,b_u,sm_u,'rgba(184,48,40,.12)','#b83028',true,1.5);
+  label('−ab',ox+sm_u+b_u/2,oy+sm_u/2-6,Math.min(13,b_u/3.5),'#b83028');
+  label(`−${a*b-b*b}`,ox+sm_u+b_u/2,oy+sm_u/2+10,10,'#b83028aa');
+
+  // Second cut strip: bottom edge, height b, width a-b
+  rect(ox,oy+sm_u,sm_u,b_u,'rgba(184,48,40,.12)','#b83028',true,1.5);
+  label('−ab',ox+sm_u/2,oy+sm_u+b_u/2-6,Math.min(13,sm_u/5),'#b83028');
+  label(`−${a*b-b*b}`,ox+sm_u/2,oy+sm_u+b_u/2+10,10,'#b83028aa');
+
+  // Corner b×b: added back (was double-counted)
+  rect(ox+sm_u,oy+sm_u,b_u,b_u,'rgba(196,112,32,.2)','#c47020',false,2);
+  label('+b²',ox+sm_u+b_u/2,oy+sm_u+b_u/2-6,Math.min(13,b_u/3.5),'#c47020');
+  label(`+${b*b}`,ox+sm_u+b_u/2,oy+sm_u+b_u/2+10,10,'#c47020aa');
+
+  // Ghost outer box (the original a×a square)
+  ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='rgba(26,82,160,.3)';ctx.lineWidth=1;
+  ctx.strokeRect(ox,oy,a_u,a_u);ctx.restore();
+
+  // Labels on top
+  ctx.font='bold 11px Space Mono,monospace';
+  ctx.textAlign='center';ctx.textBaseline='bottom';
+  ctx.fillStyle='#1a52a0';ctx.fillText(`a−b=${small}`,ox+sm_u/2,oy-2);
+  ctx.fillStyle='#b83028';ctx.fillText(`b=${b}`,ox+sm_u+b_u/2,oy-2);
+  ctx.fillStyle='rgba(26,82,160,.4)';
+  ctx.font='11px Space Mono,monospace';ctx.fillText(`a = ${a}`,ox+a_u/2,oy-15);
+
+  // "Added back" arrow annotation
+  if(b_u>20&&sm_u>20){
+    ctx.save();ctx.strokeStyle='#c47020';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(ox+sm_u+b_u/2,oy+sm_u+b_u/2);
+    ctx.lineTo(ox+sm_u+b_u/2,oy+a_u+18);ctx.stroke();
+    ctx.font='10px Space Mono,monospace';ctx.fillStyle='#c47020';
+    ctx.textAlign='center';ctx.textBaseline='top';
+    ctx.fillText('double-cut → add back',ox+sm_u+b_u/2,oy+a_u+20);
+    ctx.restore();
+  }
+}
+
+// ── LEGEND ────────────────────────────────────────────────────────────
+function buildLegend(){
+  const leg=document.getElementById('legend');
+  leg.innerHTML='';
+  const {a,b,mode}=state;
+  const pieces=mode==='sum'?PIECES_SUM:PIECES_DIFF;
+  const values={
+    a2:a*a, ab1:a*b, ab2:a*b, b2:b*b,
+    result:(a-b)*(a-b), cut1:a*b-b*b, cut2:a*b-b*b, back:b*b,
+  };
+  pieces.forEach(p=>{
+    const v=values[p.key];
+    const item=document.createElement('div');
+    item.className='leg-item';
+    item.style.cssText=`border-color:${p.color};background:${p.light}`;
+    item.innerHTML=`
+      <div class="leg-swatch" style="background:${p.color}"></div>
+      <div>
+        <div class="leg-name" style="color:${p.color}">${p.label}</div>
+        <div class="leg-size">${p.desc}</div>
+      </div>
+      <div class="leg-value" style="color:${p.color}">${v}</div>`;
+    item.addEventListener('mouseenter',()=>{ state.hoveredPiece=p.key; draw(); });
+    item.addEventListener('mouseleave',()=>{ state.hoveredPiece=null; draw(); });
+    leg.appendChild(item);
+  });
+}
+
+// ── EXPANSION BAR ─────────────────────────────────────────────────────
+function buildExpansion(){
+  const {a,b,mode}=state;
+  const exp=document.getElementById('expansion');
+  if(mode==='sum'){
+    const total=(a+b)*(a+b);
+    exp.innerHTML=`
+      <span style="color:var(--text2)">(${a}+${b})² =</span>
+      <span class="term-chip tc-blue">a² = ${a*a}</span>
+      <span class="exp-op">+</span>
+      <span class="term-chip tc-green">ab = ${a*b}</span>
+      <span class="exp-op">+</span>
+      <span class="term-chip tc-violet">ab = ${a*b}</span>
+      <span class="exp-op">+</span>
+      <span class="term-chip tc-orange">b² = ${b*b}</span>
+      <span class="exp-eq">=</span>
+      <span class="exp-total">${total}</span>`;
+  } else {
+    const small=a-b;
+    const result=small*small;
+    exp.innerHTML=`
+      <span style="color:var(--text2)">a² − 2ab + b² =</span>
+      <span class="term-chip tc-blue">a²=${a*a}</span>
+      <span class="exp-op">−</span>
+      <span class="term-chip tc-red">2ab=${2*a*b}</span>
+      <span class="exp-op">+</span>
+      <span class="term-chip tc-orange">b²=${b*b}</span>
+      <span class="exp-eq">=</span>
+      <span class="exp-total">${result}</span>`;
+  }
+}
+
+// ── IDENTITY & INSIGHT ────────────────────────────────────────────────
+function buildSidePanel(){
+  const {a,b,mode}=state;
+  const id=document.getElementById('identity');
+  const ins=document.getElementById('insight');
+  if(mode==='sum'){
+    id.innerHTML=`(a+b)² = a² + 2ab + b²<div class="id-sub">(${a}+${b})² = ${(a+b)*(a+b)}</div>`;
+    id.style.borderColor='var(--blue)';id.style.color='var(--blue)';
+    ins.innerHTML=`The <strong>two ab pieces</strong> are identical rectangles rotated 90° — that's why the middle term is <strong>2ab</strong>, not ab. You can literally SEE the 2 in the picture. Every square of a sum has exactly this four-tile structure.`;
+  } else {
+    const sm=a-b;
+    id.innerHTML=`(a−b)² = a² − 2ab + b²<div class="id-sub">(${a}−${b})² = ${sm*sm}</div>`;
+    id.style.borderColor='var(--red)';id.style.color='var(--red)';
+    ins.innerHTML=`Cut two <strong>ab strips</strong> off the a² square — one from the right, one from the bottom. But the corner <strong>b²</strong> gets cut twice, so we add it back once. This is inclusion-exclusion in a picture! Notice +b² at the end, not −b².`;
+  }
+
+  // Trick box for diff mode
+  const tb=document.getElementById('trick-box');
+  const te=document.getElementById('trick-examples');
+  if(mode==='sum'){
+    tb.style.display='none';
+  } else {
+    tb.style.display='block';
+    const examples=[
+      [31,1,30,32,1], [48,2,46,50,4], [97,3,94,100,9],
+    ];
+    te.innerHTML=examples.map(([n,d,lo,hi,d2])=>`
+      <div class="trick-ex">
+        <span class="te-target">${n}²</span>
+        <span class="te-steps">= (${n}+${d})(${n}−${d}) + ${d}² = ${hi}×${lo} + ${d2}</span>
+        <span class="te-ans">= ${n*n}</span>
+      </div>`).join('');
+  }
+}
+
+// ── EVENTS ────────────────────────────────────────────────────────────
+document.getElementById('a').addEventListener('input',e=>{
+  state.a=+e.target.value;
+  if(state.mode==='diff'&&state.b>=state.a){state.b=state.a-1;document.getElementById('b').value=state.b;}
+  updateAll();
+});
+document.getElementById('b').addEventListener('input',e=>{
+  state.b=+e.target.value;
+  if(state.mode==='diff'&&state.b>=state.a){state.b=state.a-1;document.getElementById('b').value=state.b;}
+  updateAll();
+});
+document.querySelectorAll('.mode-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    state.mode=btn.dataset.mode;
+    if(state.mode==='diff'&&state.b>=state.a){state.b=state.a-1;document.getElementById('b').value=state.b;}
+    updateAll();
   });
 });
 
-document.querySelectorAll('.mode-toggle button').forEach(b => {
-  b.addEventListener('click', () => {
-    document.querySelectorAll('.mode-toggle button').forEach(x => x.classList.remove('active'));
-    b.classList.add('active');
-    state.mode = b.dataset.mode;
-    if(state.mode === 'diff' && state.b >= state.a){
-      state.b = state.a - 1;
-      document.getElementById('b').value = state.b;
-    }
-    render();
-  });
-});
-
-function renderStageSum(){
-  // (a+b)² → square of side (a+b), split into a², b², and two a×b rectangles
-  const { a, b } = state;
-  const unit = 26;
-  const pad = 50;
-  const total = a + b;
-  const svgW = total*unit + 2*pad;
-  const svgH = total*unit + 2*pad + 20;
-
-  let svg = '';
-  // a² in top-left
-  svg += `<rect x="${pad}" y="${pad}" width="${a*unit}" height="${a*unit}" class="region-a2"/>`;
-  svg += `<text x="${pad + a*unit/2}" y="${pad + a*unit/2 + 4}" text-anchor="middle" font-family="DM Mono,monospace" font-size="20" font-weight="700" fill="#2c5f9e">a²</text>`;
-  svg += `<text x="${pad + a*unit/2}" y="${pad + a*unit/2 + 22}" text-anchor="middle" font-family="DM Mono,monospace" font-size="11" fill="#5a5650">${a*a}</text>`;
-
-  // ab (top-right): width b, height a
-  svg += `<rect x="${pad + a*unit}" y="${pad}" width="${b*unit}" height="${a*unit}" class="region-ab1"/>`;
-  svg += `<text x="${pad + a*unit + b*unit/2}" y="${pad + a*unit/2 + 4}" text-anchor="middle" font-family="DM Mono,monospace" font-size="15" font-weight="700" fill="#1a7a4a">ab</text>`;
-  svg += `<text x="${pad + a*unit + b*unit/2}" y="${pad + a*unit/2 + 20}" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#5a5650">${a*b}</text>`;
-
-  // ab (bottom-left): width a, height b
-  svg += `<rect x="${pad}" y="${pad + a*unit}" width="${a*unit}" height="${b*unit}" class="region-ab2"/>`;
-  svg += `<text x="${pad + a*unit/2}" y="${pad + a*unit + b*unit/2 + 4}" text-anchor="middle" font-family="DM Mono,monospace" font-size="15" font-weight="700" fill="#7a5cb0">ab</text>`;
-  svg += `<text x="${pad + a*unit/2}" y="${pad + a*unit + b*unit/2 + 20}" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#5a5650">${a*b}</text>`;
-
-  // b² in bottom-right
-  svg += `<rect x="${pad + a*unit}" y="${pad + a*unit}" width="${b*unit}" height="${b*unit}" class="region-b2"/>`;
-  svg += `<text x="${pad + a*unit + b*unit/2}" y="${pad + a*unit + b*unit/2 + 4}" text-anchor="middle" font-family="DM Mono,monospace" font-size="15" font-weight="700" fill="#e08020">b²</text>`;
-  svg += `<text x="${pad + a*unit + b*unit/2}" y="${pad + a*unit + b*unit/2 + 20}" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#5a5650">${b*b}</text>`;
-
-  // Outer labels
-  svg += `<text x="${pad + total*unit/2}" y="${pad - 16}" text-anchor="middle" font-family="DM Mono,monospace" font-size="13" font-weight="700" fill="var(--text)">a + b = ${a}+${b} = ${a+b}</text>`;
-  const lcy = pad + total*unit/2;
-  svg += `<text x="${pad - 16}" y="${lcy}" text-anchor="middle" font-family="DM Mono,monospace" font-size="13" font-weight="700" fill="var(--text)" transform="rotate(-90 ${pad - 16} ${lcy})">a + b = ${a+b}</text>`;
-
-  // Internal split lines (a vs b) on the top edge and left edge
-  svg += `<text x="${pad + a*unit/2}" y="${pad - 4}" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#2c5f9e" font-weight="600">a=${a}</text>`;
-  svg += `<text x="${pad + a*unit + b*unit/2}" y="${pad - 4}" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#e08020" font-weight="600">b=${b}</text>`;
-
-  return `<svg viewBox="0 0 ${svgW} ${svgH}" width="${Math.min(svgW, 720)}">${svg}</svg>`;
+function updateAll(){
+  document.getElementById('av').textContent=state.a;
+  document.getElementById('bv').textContent=state.b;
+  buildLegend();
+  buildExpansion();
+  buildSidePanel();
+  draw();
 }
 
-function renderStageDiff(){
-  // (a-b)² → start with a×a square. Two strips of width b are "cut" off (one from right, one from bottom).
-  // The b×b corner is double-cut, so we add it back.
-  // Visual: draw a×a outer square (faint blue), then two red dashed cut strips, then a green "added back" b² square.
-  const { a, b } = state;
-  const unit = 26;
-  const pad = 50;
-  const svgW = a*unit + 2*pad;
-  const svgH = a*unit + 2*pad + 20;
-
-  let svg = '';
-  // (a-b)² region: top-left (a-b)×(a-b) — this is what we end up with
-  const small = a - b;
-  svg += `<rect x="${pad}" y="${pad}" width="${small*unit}" height="${small*unit}" class="region-a2"/>`;
-  svg += `<text x="${pad + small*unit/2}" y="${pad + small*unit/2 + 2}" text-anchor="middle" font-family="DM Mono,monospace" font-size="18" font-weight="700" fill="#2c5f9e">(a−b)²</text>`;
-  svg += `<text x="${pad + small*unit/2}" y="${pad + small*unit/2 + 20}" text-anchor="middle" font-family="DM Mono,monospace" font-size="11" fill="#5a5650">${small*small}</text>`;
-
-  // Right strip (cut): width b, height a-b
-  svg += `<rect x="${pad + small*unit}" y="${pad}" width="${b*unit}" height="${small*unit}" class="region-neg"/>`;
-  svg += `<text x="${pad + small*unit + b*unit/2}" y="${pad + small*unit/2 + 2}" text-anchor="middle" font-family="DM Mono,monospace" font-size="13" font-weight="700" fill="#c0392b">−ab</text>`;
-  svg += `<text x="${pad + small*unit + b*unit/2}" y="${pad + small*unit/2 + 18}" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#c0392b">−${(a-b)*b}</text>`;
-  // Hm — this strip is width b × (a-b), not width b × a. Let me redo the framing:
-  // Approach from textbook: start with full a×a square; subtract two a×b strips (one right, one bottom). 
-  // Then add back the b×b corner that was double-counted.
-  // So the cuts are full a×b, not (a-b)×b. Redraw:
-  return renderStageDiffV2();
-}
-
-function renderStageDiffV2(){
-  const { a, b } = state;
-  const unit = 26;
-  const pad = 50;
-  const svgW = a*unit + 2*pad;
-  const svgH = a*unit + 2*pad + 20;
-
-  let svg = '';
-
-  // 1. The (a-b)² region (top-left) — this is what we END UP with
-  const small = a - b;
-  svg += `<rect x="${pad}" y="${pad}" width="${small*unit}" height="${small*unit}" class="region-a2"/>`;
-  svg += `<text x="${pad + small*unit/2}" y="${pad + small*unit/2 + 2}" text-anchor="middle" font-family="DM Mono,monospace" font-size="${small >= 3 ? 18 : 14}" font-weight="700" fill="#2c5f9e">(a−b)²</text>`;
-  svg += `<text x="${pad + small*unit/2}" y="${pad + small*unit/2 + 20}" text-anchor="middle" font-family="DM Mono,monospace" font-size="11" fill="#5a5650">${small*small}</text>`;
-
-  // 2. The "right strip cut": this is the right b columns of the upper (a-b) rows
-  //    Width b × height (a-b). Drawn red dashed.
-  svg += `<rect x="${pad + small*unit}" y="${pad}" width="${b*unit}" height="${small*unit}" class="region-neg"/>`;
-  svg += `<text x="${pad + small*unit + b*unit/2}" y="${pad + small*unit/2 + 2}" text-anchor="middle" font-family="DM Mono,monospace" font-size="11" font-weight="700" fill="#c0392b">cut</text>`;
-
-  // 3. The "bottom strip cut": bottom b rows of the left (a-b) cols
-  svg += `<rect x="${pad}" y="${pad + small*unit}" width="${small*unit}" height="${b*unit}" class="region-neg"/>`;
-  svg += `<text x="${pad + small*unit/2}" y="${pad + small*unit + b*unit/2 + 4}" text-anchor="middle" font-family="DM Mono,monospace" font-size="11" font-weight="700" fill="#c0392b">cut</text>`;
-
-  // 4. The bottom-right b×b corner: this was cut TWICE (once by right strip extending down, once by bottom strip extending right).
-  //    Visualize as red-outlined area with "+b²" label showing we add it back.
-  svg += `<rect x="${pad + small*unit}" y="${pad + small*unit}" width="${b*unit}" height="${b*unit}" class="region-b2"/>`;
-  svg += `<text x="${pad + small*unit + b*unit/2}" y="${pad + small*unit + b*unit/2 + 2}" text-anchor="middle" font-family="DM Mono,monospace" font-size="13" font-weight="700" fill="#e08020">+b²</text>`;
-  svg += `<text x="${pad + small*unit + b*unit/2}" y="${pad + small*unit + b*unit/2 + 18}" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#5a5650">+${b*b}</text>`;
-
-  // Outer labels showing the full a×a square dimensions
-  svg += `<text x="${pad + a*unit/2}" y="${pad - 16}" text-anchor="middle" font-family="DM Mono,monospace" font-size="13" font-weight="700" fill="var(--text)">a = ${a}</text>`;
-  const lcy = pad + a*unit/2;
-  svg += `<text x="${pad - 16}" y="${lcy}" text-anchor="middle" font-family="DM Mono,monospace" font-size="13" font-weight="700" fill="var(--text)" transform="rotate(-90 ${pad - 16} ${lcy})">a = ${a}</text>`;
-
-  // Split markers showing (a-b) and b on top edge
-  svg += `<text x="${pad + small*unit/2}" y="${pad - 4}" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#2c5f9e" font-weight="600">a−b=${small}</text>`;
-  svg += `<text x="${pad + small*unit + b*unit/2}" y="${pad - 4}" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#c0392b" font-weight="600">b=${b}</text>`;
-
-  // Caption strip below
-  svg += `<text x="${svgW/2}" y="${pad + a*unit + 26}" text-anchor="middle" font-family="DM Mono,monospace" font-size="11" fill="var(--text2)" font-weight="600">a² − (two ab strips) + b² ↺ corner restored</text>`;
-
-  return `<svg viewBox="0 0 ${svgW} ${svgH + 14}" width="${Math.min(svgW, 720)}">${svg}</svg>`;
-}
-
-function render(){
-  document.getElementById('a-val').textContent = state.a;
-  document.getElementById('b-val').textContent = state.b;
-
-  const { a, b, mode } = state;
-  const stageEl = document.getElementById('stage');
-  if(mode === 'sum'){
-    stageEl.innerHTML = renderStageSum();
-  } else {
-    stageEl.innerHTML = renderStageDiffV2();
-  }
-
-  // Expansion
-  const exp = document.getElementById('expansion');
-  if(mode === 'sum'){
-    exp.innerHTML = `
-      <span>(a + b)²</span>
-      <span class="eq">=</span>
-      <span class="term-chip term-a2">a²</span>
-      <span class="op">+</span>
-      <span class="term-chip term-ab">2ab</span>
-      <span class="op">+</span>
-      <span class="term-chip term-b2">b²</span>
-    `;
-  } else {
-    exp.innerHTML = `
-      <span>(a − b)²</span>
-      <span class="eq">=</span>
-      <span class="term-chip term-a2">a²</span>
-      <span class="op">−</span>
-      <span class="term-chip term-neg">2ab</span>
-      <span class="op">+</span>
-      <span class="term-chip term-b2">b²</span>
-    `;
-  }
-
-  // Totals
-  const tot = document.getElementById('totals');
-  if(mode === 'sum'){
-    const sum = a + b;
-    tot.innerHTML = `
-      <div class="total-stat">
-        <div class="ts-lbl">a²</div>
-        <div class="ts-val" style="color:#2c5f9e">${a*a}</div>
-      </div>
-      <div class="total-stat">
-        <div class="ts-lbl">2ab</div>
-        <div class="ts-val" style="color:#1a7a4a">${2*a*b}</div>
-      </div>
-      <div class="total-stat">
-        <div class="ts-lbl">b²</div>
-        <div class="ts-val" style="color:#e08020">${b*b}</div>
-      </div>
-      <div class="total-stat">
-        <div class="ts-lbl">(a+b)²</div>
-        <div class="ts-val" style="color:var(--text)">${sum*sum}</div>
-        <div class="ts-sub">${a}+${b} squared</div>
-      </div>
-    `;
-  } else {
-    const diff = a - b;
-    tot.innerHTML = `
-      <div class="total-stat">
-        <div class="ts-lbl">a²</div>
-        <div class="ts-val" style="color:#2c5f9e">${a*a}</div>
-      </div>
-      <div class="total-stat">
-        <div class="ts-lbl">−2ab</div>
-        <div class="ts-val" style="color:#c0392b">−${2*a*b}</div>
-      </div>
-      <div class="total-stat">
-        <div class="ts-lbl">+b²</div>
-        <div class="ts-val" style="color:#e08020">+${b*b}</div>
-      </div>
-      <div class="total-stat">
-        <div class="ts-lbl">(a−b)²</div>
-        <div class="ts-val" style="color:var(--text)">${diff*diff}</div>
-        <div class="ts-sub">${a}−${b} squared</div>
-      </div>
-    `;
-  }
-
-  // Insight
-  const ins = document.getElementById('insight');
-  if(mode === 'sum'){
-    ins.innerHTML = `Notice the <strong>two</strong> green/purple ab rectangles — they're identical, just rotated. That's why the middle term is 2ab, not just ab. The a² and b² squares sit at opposite corners.`;
-  } else {
-    ins.innerHTML = `Start with the full a² square (the whole picture). Cut off two strips of width b — that's where the −2ab comes from. But the small b² corner gets removed twice (once by each cut), so we have to <strong>add it back</strong> — that's why the formula ends with <em>+b²</em>, not <em>−b²</em>.`;
-  }
-}
-
-render();
+// ── INIT ──────────────────────────────────────────────────────────────
+updateAll();
+resize();
 </script>
 </body>
 </html>
